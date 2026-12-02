@@ -26,6 +26,9 @@ def compose_table_leader_report(rows: List[List[Any]]) -> tuple[str, str]:
             return clean_text(rows[r][c])
         return ""
 
+    def esc(text: str) -> str:
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
     # =========================================================================
     # TABLE 1: TỔNG THỂ (Chuẩn xác Ray: 1 ô td rowspan="1", phân tách bằng <br>)
     # =========================================================================
@@ -153,41 +156,46 @@ def compose_table_leader_report(rows: List[List[Any]]) -> tuple[str, str]:
     # =========================================================================
     # TABLE 3: 80%+ JOB CALI (Chuẩn xác Ray)
     # =========================================================================
+    r_job = 10
+    for r_check in range(len(rows)):
+        if "80%+ job" in cell(r_check, 0).lower():
+            r_job = r_check
+            break
+
     t3_trs = []
     # R0: Headers
-    t3_trs.append(
-        '<tr><td><span style="font-size: inherit;"><strong>80%+ job Cali,US: $150k trở lên</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>chief</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>manager</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>dưới.M</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>250+</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>200+</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>150+</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>SUM</strong></span></td>'
-        '<td><span style="font-size: inherit;"><strong>chưa apply</strong></span></td></tr>'
-    )
+    t3_header_tds = []
+    for c in range(0, 9):
+        h_val = esc(cell(r_job, c))
+        if h_val:
+            t3_header_tds.append(f'<td><span style="font-size: inherit;"><strong>{h_val}</strong></span></td>')
+        else:
+            t3_header_tds.append('<td>&nbsp;</td>')
+    t3_trs.append(f'<tr>{"".join(t3_header_tds)}</tr>')
 
     # R1: - Nộp Jobs
-    nop_jobs_label = cell(11, 0).replace("Nộp Jobs", "").replace("-", "").strip()
+    r_nop = r_job + 1
+    nop_jobs_label = esc(cell(r_nop, 0).replace("Nộp Jobs", "").replace("-", "").strip())
     r1_cols = [
         f'<td><span style="font-size: inherit;">- </span><a aria-label="Link Nộp Jobs " href="{DOC_LINKS["nop_jobs"]}" {LINK_ATTRS}><span style="font-size: inherit;">Nộp Jobs </span></a><span style="font-size: inherit;">{nop_jobs_label}</span></td>'
     ]
     for c in range(1, 9):
-        r1_cols.append(f'<td><span style="font-size: inherit;">{cell(11, c)}</span></td>')
+        r1_cols.append(f'<td><span style="font-size: inherit;">{esc(cell(r_nop, c))}</span></td>')
     t3_trs.append(f'<tr>{"".join(r1_cols)}</tr>')
 
     # R2: - Willing job
-    willing_label = cell(12, 0).replace("Willing job", "").replace("-", "").strip()
+    r_will = r_job + 2
+    willing_label = esc(cell(r_will, 0).replace("Willing job", "").replace("-", "").strip())
     t3_trs.append(
         f'<tr><td><a aria-label="Link - Willing job" href="{DOC_LINKS["willing_job"]}" {LINK_ATTRS}><span style="font-size: inherit;">- Willing job</span></a><span style="font-size: inherit;">{willing_label}</span></td>'
-        f'<td><span style="font-size: inherit;">Linkedin</span></td><td><span style="font-size: inherit;">{cell(12, 2)}</span></td>'
-        f'<td><span style="font-size: inherit;">Email</span></td><td><span style="font-size: inherit;">{cell(12, 4)}</span></td>'
-        f'<td><span style="font-size: inherit;">Push email</span></td><td><span style="font-size: inherit;">{cell(12, 6)}</span></td>'
-        f'<td><span style="font-size: inherit;">Push Linkedin</span></td><td><span style="font-size: inherit;">{cell(12, 8)}</span></td></tr>'
+        f'<td><span style="font-size: inherit;">Linkedin</span></td><td><span style="font-size: inherit;">{esc(cell(r_will, 2))}</span></td>'
+        f'<td><span style="font-size: inherit;">Email</span></td><td><span style="font-size: inherit;">{esc(cell(r_will, 4))}</span></td>'
+        f'<td><span style="font-size: inherit;">Push email</span></td><td><span style="font-size: inherit;">{esc(cell(r_will, 6))}</span></td>'
+        f'<td><span style="font-size: inherit;">Push Linkedin</span></td><td><span style="font-size: inherit;">{esc(cell(r_will, 8))}</span></td></tr>'
     )
 
     # R3: - Interview sắp đến:
-    iv_detail = cell(13, 0).replace("Interview sắp đến:", "").strip()
+    iv_detail = cell(r_job + 3, 1) or cell(r_job + 3, 0).replace("Interview sắp đến:", "").strip()
     iv_lines = [
         f'<span style="font-size: inherit;">{l.strip().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")}</span>'
         for l in iv_detail.splitlines()
@@ -214,30 +222,30 @@ def compose_table_leader_report(rows: List[List[Any]]) -> tuple[str, str]:
     # R5: Linkedin
     t3_trs.append(
         f'<tr><td><span style="font-size: inherit;"><strong>Linkedin</strong></span></td>'
-        f'<td><span style="font-size: inherit;">{cell(15, 1)}</span></td>'
-        f'<td><span style="font-size: inherit;">{cell(15, 2)}</span></td>'
+        f'<td><span style="font-size: inherit;">{esc(cell(r_job + 5, 1))}</span></td>'
+        f'<td><span style="font-size: inherit;">{esc(cell(r_job + 5, 2))}</span></td>'
         f'<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>'
     )
 
     # R6: Email
     t3_trs.append(
         f'<tr><td><span style="font-size: inherit;"><strong>Email</strong></span></td>'
-        f'<td><span style="font-size: inherit;">{cell(16, 1)}</span></td>'
-        f'<td><span style="font-size: inherit;">{cell(16, 2)}</span></td>'
-        f'<td><span style="font-size: inherit;">{cell(16, 3)}</span></td>'
+        f'<td><span style="font-size: inherit;">{esc(cell(r_job + 6, 1))}</span></td>'
+        f'<td><span style="font-size: inherit;">{esc(cell(r_job + 6, 2))}</span></td>'
+        f'<td><span style="font-size: inherit;">{esc(cell(r_job + 6, 3))}</span></td>'
         f'<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>'
     )
 
     # R7: Submit form
     t3_trs.append(
         f'<tr><td><span style="font-size: inherit;"><strong>Submit form</strong></span></td>'
-        f'<td><span style="font-size: inherit;">{cell(17, 1)}</span></td>'
+        f'<td><span style="font-size: inherit;">{esc(cell(r_job + 7, 1))}</span></td>'
         f'<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>'
     )
 
     # R8: Trả lời email (Màu đỏ chuẩn Ray: RED_STYLE)
-    r18_idx = 18
-    for r_check in range(11, min(25, len(rows))):
+    r18_idx = r_job + 8
+    for r_check in range(r_job + 1, min(r_job + 15, len(rows))):
         col0 = cell(r_check, 0).lower()
         if "trả lời email" in col0 or "asssesment" in col0:
             r18_idx = r_check
@@ -416,6 +424,9 @@ def compose_leader_report(
             first_line_norm = normalize_text(lines[0])
             sec_norm = normalize_text(section)
             if sec_norm in first_line_norm or first_line_norm in sec_norm:
+                clean_body = "\n".join(lines[1:]).strip()
+            elif section.lower().startswith("80%+ job") and lines[0].strip().lower().startswith("80%+ job"):
+                header = lines[0].strip()
                 clean_body = "\n".join(lines[1:]).strip()
             else:
                 clean_body = content

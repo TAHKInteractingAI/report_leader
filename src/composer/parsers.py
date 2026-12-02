@@ -102,10 +102,15 @@ def _parse_report_dashboard(rows: List[List[Any]]) -> Dict[str, str]:
             r_job = r
             break
     if r_job != -1:
+        actual_title = cell(r_job, 0)
+        if actual_title:
+            job_lines.append(actual_title)
+        col_200 = cell(r_job, 5) or "200+"
+        col_150 = cell(r_job, 6) or "150+"
         r_nop = r_job + 1
         job_lines.append(
             f"- Nộp Jobs: Manager ({cell(r_nop, 2)}) | Dưới.M ({cell(r_nop, 3)}) | "
-            f"200+ ({cell(r_nop, 5)}) | 150+ ({cell(r_nop, 6)}) | SUM: {cell(r_nop, 7)} | Chưa apply: {cell(r_nop, 8)}"
+            f"{col_200} ({cell(r_nop, 5)}) | {col_150} ({cell(r_nop, 6)}) | SUM: {cell(r_nop, 7)} | Chưa apply: {cell(r_nop, 8)}"
         )
         r_will = r_job + 2
         job_lines.append(
