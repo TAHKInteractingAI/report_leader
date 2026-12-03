@@ -58,7 +58,7 @@ SCOPES = [
 REPORT_SECTIONS = [
     "Tổng thể",
     "10% Business (50% direct và MLL)",
-    "80%+ job Cali,US: $150k trở lên",
+    "80%+ job Canada: Vancouver & toàn BC",
     "TTS /Volunteer",
     "NIW:  Citations for papers NIW's note",
     "Xoắn nện",
